@@ -55,4 +55,4 @@ The data is stored in a database from [MongoDB](https://www.mongodb.com/). In th
 
 ## Testing
 
-Testing in the backend is done with Vitest. In the backend, we test resolvers, which are used to fetch data from the database. MongoMemoryServer is used to create a "fake" database, which is used to test if the resolvers fetch data correctly. In total, there are 10 tests that test several of the resolvers and the validation of their input.
+Testing in the backend is done with Vitest. In the backend, we test resolvers, which are used to fetch data from the database. MongoMemoryServer is used to create a "fake" database, which is used to test if the resolvers fetch data correctly. In total, there are 11 tests that test several of the resolvers and the validation of their input.

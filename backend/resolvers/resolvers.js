@@ -52,16 +52,16 @@ export const resolvers = {
       _,
       { limit, offset, sortField, sortOrder, genre, searchTerm }
     ) => {
-      if (limit !== undefined && (limit < 1 || limit > MAX_LIMIT)) {
+      if (limit != null && (limit < 1 || limit > MAX_LIMIT)) {
         throw badInput(`limit must be between 1 and ${MAX_LIMIT}`);
       }
-      if (offset !== undefined && offset < 0) {
+      if (offset != null && offset < 0) {
         throw badInput("offset cannot be negative");
       }
-      if (sortField !== undefined && !SORT_FIELDS.includes(sortField)) {
+      if (sortField != null && !SORT_FIELDS.includes(sortField)) {
         throw badInput(`sortField must be one of ${SORT_FIELDS.join(", ")}`);
       }
-      if (sortOrder !== undefined && sortOrder !== 1 && sortOrder !== -1) {
+      if (sortOrder != null && sortOrder !== 1 && sortOrder !== -1) {
         throw badInput("sortOrder must be 1 or -1");
       }
 

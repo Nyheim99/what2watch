@@ -116,3 +116,8 @@ test('addReview refuses ratings outside 1 to 5 and empty content', async () => {
 test('checkFavourite returns false for an unknown movie', async () => {
   expect(await resolvers.Query.checkFavourite(null, { movieid: 999999 })).toBe(false)
 })
+
+test('movies accepts null for its optional arguments', async () => {
+  const result = await resolvers.Query.movies(null, { limit: null, offset: null, sortField: null, sortOrder: null })
+  expect(result.moviesCount).toBeGreaterThan(0)
+})
