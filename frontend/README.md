@@ -101,6 +101,10 @@ The user interface is created with the third-party framework Chakra UI. This fra
 |   |   |-- index.tsx
 |   |   |-- theme.ts
 |   |   |-- vite-env.d.ts
+|-- e2e
+|   |-- e2e-test.spec.ts
+|-- Dockerfile
+|-- nginx.conf
 |-- index.html
 |-- package.json
 |-- package-lock.json
@@ -165,4 +169,4 @@ Component tests are written with Vitest and @testing-library. All components are
 
 ### End-to-End
 
-Automatic end-to-end testing with Playwright has also been added. This can be run with the command `npx playwright test`, or `npx playwright test --ui` for a visual representation of the tests. (Note: These commands must be run in frontend). These tests are located in the **e2e** folder. It is also possible to run the command `npx playwright show-report` to get a report on the tests. There are 11 tests created to test the main functionality of the application.
+Automatic end-to-end testing with Playwright has also been added. The tests run against the dev server at http://localhost:5173, with the backend running and the database seeded. Install the browsers once with `npx playwright install`, then run the tests with the command `npx playwright test`, or `npx playwright test --ui` for a visual representation of the tests. (Note: These commands must be run in frontend). These tests are located in the **e2e** folder. It is also possible to run the command `npx playwright show-report` to get a report on the tests. There are 11 tests created to test the main functionality of the application.
