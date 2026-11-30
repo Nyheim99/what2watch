@@ -1,41 +1,82 @@
-# What2Watch 2.0
+# What2Watch
 
-What2Watch 2.0 is an application developed as part of project work 2 in the course IT2810 Web Development at NTNU in Autumn 2023. The project aimed to present a large amount of data. The idea behind this application is to provide movie recommendations to a user who wants to watch a movie but struggles to decide what to watch. The user also has the option to bookmark movies they want to watch and provide reviews for movies they have seen.
+A web app for finding a movie to watch: browse 2000 popular movies, search and filter them, read about the cast,
+write reviews and keep a list of favourites.
 
-![Image of website](/frontend/public/docs.png)
+![Screenshot of What2Watch](frontend/public/docs.png)
 
-## Installation and Usage
+## Background
 
-The application can be accessed at the following URL (Note: This requires being on the NTNU network/VPN):
+What2Watch was project 2 in the course IT2810 Web Development at NTNU in autumn 2023, made by Team 45:
+[William Bie](https://github.com/williambie) and [August Skarsfjord Nyheim](https://github.com/Nyheim99). The task was to build a web app that presents a large dataset, where the user can search, filter and
+sort it and load the results page by page from a backend with a database. The course also asked for global state
+management, tests at several levels, and a focus on accessibility and sustainability.
 
-> http://it2810-45.idi.ntnu.no/project2
+## Solution
 
-Alternatively, the repository can be cloned with:
+The idea is to help someone who wants to watch a movie but can't decide what to pick. The app lists 2000 popular
+movies from [TMDB](https://www.themoviedb.org/). You can search by title, filter by genre and sort by popularity,
+user score or title, and the results load 20 at a time. Clicking a movie opens its details, cast and reviews, where
+you can add a review or mark it as a favourite. The app has a light and a dark mode.
 
-`git clone https://gitlab.stud.idi.ntnu.no/it2810-h23/Team-45/prosjekt-2.git`
+| Part | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Chakra UI, Apollo Client, Redux Toolkit |
+| Backend | Node.js, Apollo Server (GraphQL), Mongoose |
+| Database | MongoDB |
+| Tests | Vitest, Testing Library, Playwright |
 
-Then, the frontend can be run locally with a connection to the backend running on a VM (Note: This requires being on the NTNU network/VPN):
+There is no login. The app acts as a single pre-made user, so all reviews and favourites belong to that user. We
+chose this on purpose, since the app makes most sense as a logged-in user and could get real accounts later.
 
-`cd frontend`  
-`npm install`  
-`npm run dev`
+Chakra UI's components follow the WAI-ARIA guidelines, which helps with accessibility. To save energy, the app uses
+dark mode by default, and movie details open in a modal from data that is already loaded instead of a new request.
 
-The project will then run locally at:
+More details are in [`frontend/README.md`](frontend/README.md) and [`backend/README.md`](backend/README.md).
 
-> http://localhost:5173/project2
+## Running it
 
-## Accessibility and Sustainability
+You need Docker and a free account at [themoviedb.org](https://www.themoviedb.org/), where you can find your API Read
+Access Token under Settings, API.
 
-This project utilizes Chakra UI and React. Chakra UI is a popular React component library for several reasons. It is easy to use, easy to customize, and accessible. Chakra UI is developed with accessibility in mind and therefore has built-in features that make it easy to create accessible websites. Chakra UI complies with WAI-ARIA guidelines, ensuring accessibility across components.
+1. Create a file named `.env` in the root of the repo:
+   ```
+   TMDB_READ_ACCESS_TOKEN=<your token>
+   ```
+2. Start the database, backend and frontend:
+   ```sh
+   docker compose up --build -d
+   ```
+3. Fetch the movies from TMDB into the database. This takes a minute or two:
+   ```sh
+   docker compose run --rm backend npm run seed
+   ```
+4. Open http://localhost:8080.
 
-By using React and Chakra UI, we also heavily utilize code reuse in the form of components. This allows us to write code that is more reusable and therefore more sustainable. As an open-source project, Chakra UI relies on a community of contributors. This community-driven aspect promotes the sharing of knowledge and resources, which is a key component in sustainable technology development.
+To work on the code, start only the database with `docker compose up -d mongo`, and run the backend and frontend with
+Node.js 22:
 
-We also focus on making as few calls to the backend as possible, which we achieve through dynamic loading. This allows us to reduce the load on the server, thereby reducing energy consumption. While reducing energy consumption, we also improve user experience and accessibility by reducing waiting time.
+```sh
+cd backend
+cp .env.example .env    # then add your token
+npm install
+npm run seed
+npm start
+```
 
-We have also chosen to display details about a movie through a modal instead of navigating to a new page. This eliminates the need for the user to wait for a new page to load, allowing them to spend less time finding a movie to watch. This also reduces the number of calls to the backend since everything is loaded with one call. This reduces energy consumption, making the application more sustainable.
+```sh
+cd frontend
+npm install
+npm run dev
+```
 
-We also use dark mode as the default on the website. This reduces energy consumption for the user, making the website more sustainable. We do this by using Chakra UI's built-in dark mode, which allows us to switch between dark mode and light mode with one click.
+The frontend then runs at http://localhost:5173 and talks to the backend at http://localhost:4000. Set
+`VITE_API_URL` to use another backend.
 
-## Decisions
+## Tests
 
-We have chosen to design the application to give the feeling of being logged in as a user. However, there is no functionality to log in or create a user in the frontend. This was done intentionally, as the application makes sense to be used as a logged-in user. It has also allowed us to develop the application with the idea in mind that it could be further developed into a site with multiple users, registration, and login in the future. This makes the use of the site strange, as it looks like all the reviews come from the same person, and "everyone" has the same favorite movies. Nevertheless, we feel this is a good choice as the site feels more natural. Additionally, it has improved the development process, as the development of an application used by multiple users often requires dynamic solutions and agile decision-making.
+Run `npm test` in `backend` and `frontend` for the unit tests. The end-to-end tests run against the frontend at
+http://localhost:5173 with a seeded database: run `npx playwright install` once, then `npx playwright test` in
+`frontend`. GitHub Actions runs lint, the unit tests and the build on pushes to `main` and on pull requests.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
