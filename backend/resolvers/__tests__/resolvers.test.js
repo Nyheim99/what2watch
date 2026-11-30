@@ -102,6 +102,17 @@ test('movies treats the search term as plain text', async () => {
   expect(result.movies.map((movie) => movie.title)).toEqual(['Mission (Impossible)'])
 })
 
+test('movies refuses a limit above 100 and unknown sort fields', async () => {
+  await expect(resolvers.Query.movies(null, { limit: 101 })).rejects.toThrow('limit')
+  await expect(resolvers.Query.movies(null, { sortField: 'overview' })).rejects.toThrow('sortField')
+})
+
+test('addReview refuses ratings outside 1 to 5 and empty content', async () => {
+  const review = { content: 'Fine', rating: 3, timestamp: '1', movieid: 1, userid: 1 }
+  await expect(resolvers.Mutation.addReview(null, { ...review, rating: 6 })).rejects.toThrow('rating')
+  await expect(resolvers.Mutation.addReview(null, { ...review, content: '  ' })).rejects.toThrow('content')
+})
+
 test('checkFavourite returns false for an unknown movie', async () => {
   expect(await resolvers.Query.checkFavourite(null, { movieid: 999999 })).toBe(false)
 })

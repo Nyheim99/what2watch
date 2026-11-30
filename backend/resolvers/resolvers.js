@@ -2,6 +2,13 @@ import Movie from "../models/movie.js";
 import Genre from "../models/genre.js";
 import User from "../models/user.js";
 import Review from "../models/review.js";
+import { GraphQLError } from "graphql";
+
+const MAX_LIMIT = 100;
+const SORT_FIELDS = ["popularity", "vote_average", "title"];
+
+const badInput = (message) =>
+  new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
 
 // The search term is plain text, so characters like "(" must not be read as regex syntax
 const titleMatching = (searchTerm) => ({
@@ -45,6 +52,19 @@ export const resolvers = {
       _,
       { limit, offset, sortField, sortOrder, genre, searchTerm }
     ) => {
+      if (limit !== undefined && (limit < 1 || limit > MAX_LIMIT)) {
+        throw badInput(`limit must be between 1 and ${MAX_LIMIT}`);
+      }
+      if (offset !== undefined && offset < 0) {
+        throw badInput("offset cannot be negative");
+      }
+      if (sortField !== undefined && !SORT_FIELDS.includes(sortField)) {
+        throw badInput(`sortField must be one of ${SORT_FIELDS.join(", ")}`);
+      }
+      if (sortOrder !== undefined && sortOrder !== 1 && sortOrder !== -1) {
+        throw badInput("sortOrder must be 1 or -1");
+      }
+
       let query = {};
       if (searchTerm) {
         query = titleMatching(searchTerm);
@@ -57,7 +77,7 @@ export const resolvers = {
       }
       const movies = await Movie.find(query)
         .sort({ [sortField]: sortOrder })
-        .limit(limit)
+        .limit(limit ?? MAX_LIMIT)
         .skip(offset);
       const moviesCount = await Movie.countDocuments(query);
       return { movies, moviesCount };
@@ -130,6 +150,12 @@ export const resolvers = {
       return user.save();
     },
     addReview: async (_, args) => {
+      if (!Number.isInteger(args.rating) || args.rating < 1 || args.rating > 5) {
+        throw badInput("rating must be between 1 and 5");
+      }
+      if (!args.content.trim()) {
+        throw badInput("content cannot be empty");
+      }
       const maxId = await Review.findOne()
         .sort({ id: -1 })
         .limit(1)
