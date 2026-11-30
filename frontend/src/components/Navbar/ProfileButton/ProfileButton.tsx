@@ -29,7 +29,7 @@ export const ProfileButton = () => {
             {loading ? (
               <Text paddingX={1}>Loading...</Text>
             ) : (
-              <Text paddingX={1}>{data.user.username}</Text>
+              data?.user && <Text paddingX={1}>{data.user.username}</Text>
             )}
           </Show>
           <ChevronDownIcon aria-label="Chevron Down Icon" aria-hidden="true" />
