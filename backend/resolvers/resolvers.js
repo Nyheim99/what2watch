@@ -113,7 +113,7 @@ export const resolvers = {
     // checkFavourite is a boolean value indicating whether the movie is a favourite
     checkFavourite: async (_, args) => {
       const movie = await Movie.findOne({ id: args.movieid });
-      return movie.favourite;
+      return movie?.favourite ?? false;
     },
   },
   Mutation: {

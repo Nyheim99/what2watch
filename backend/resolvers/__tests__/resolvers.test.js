@@ -101,3 +101,7 @@ test('movies treats the search term as plain text', async () => {
   const result = await resolvers.Query.movies(null, { searchTerm: '(Impossible)' })
   expect(result.movies.map((movie) => movie.title)).toEqual(['Mission (Impossible)'])
 })
+
+test('checkFavourite returns false for an unknown movie', async () => {
+  expect(await resolvers.Query.checkFavourite(null, { movieid: 999999 })).toBe(false)
+})
