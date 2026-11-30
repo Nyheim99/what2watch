@@ -94,3 +94,10 @@ test('genres returns all genres', async () => {
     expect.objectContaining({ name: 'Genre 2', id: 2 })
   ]))
 })
+test('movies treats the search term as plain text', async () => {
+  await new Movie({ title: 'Mission (Impossible)' }).save()
+  await new Movie({ title: 'Mission Impossible' }).save()
+
+  const result = await resolvers.Query.movies(null, { searchTerm: '(Impossible)' })
+  expect(result.movies.map((movie) => movie.title)).toEqual(['Mission (Impossible)'])
+})

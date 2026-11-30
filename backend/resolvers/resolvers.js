@@ -3,6 +3,11 @@ import Genre from "../models/genre.js";
 import User from "../models/user.js";
 import Review from "../models/review.js";
 
+// The search term is plain text, so characters like "(" must not be read as regex syntax
+const titleMatching = (searchTerm) => ({
+  title: { $regex: searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" },
+});
+
 export const resolvers = {
   Movie: {
     // This resolver is called when the Movie type is queried for the field "genres" and "reviews"
@@ -42,7 +47,7 @@ export const resolvers = {
     ) => {
       let query = {};
       if (searchTerm) {
-        query = { title: { $regex: searchTerm, $options: "i" } };
+        query = titleMatching(searchTerm);
       }
       if (genre) {
         const genreDoc = await Genre.findOne({ name: genre });
@@ -61,7 +66,7 @@ export const resolvers = {
     genreCounts: async (_, { searchTerm }) => {
       let matchStage = {};
       if (searchTerm) {
-        matchStage = { title: { $regex: searchTerm, $options: "i" } };
+        matchStage = titleMatching(searchTerm);
       }
 
       const genreCounts = await Movie.aggregate([
