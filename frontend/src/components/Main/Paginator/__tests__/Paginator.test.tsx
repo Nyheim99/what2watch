@@ -4,6 +4,7 @@ import {
   screen,
   fireEvent,
   waitFor,
+  act,
 } from "../../../../utils/test-utils";
 import { setPage } from "../../../../redux/searchSlice";
 import Paginator from "../Paginator";
@@ -26,26 +27,15 @@ describe("Paginator", () => {
   });
 
   it("dispatches setPage action when previous button is clicked", async () => {
-    render(<Paginator totalPages={5} movieCount={100} />, {
-      initialState: {
-        search: {
-          page: 2,
-          searchTerm: "",
-          sorting: { sortBy: "popularity", sortOrder: -1 },
-          selectedGenre: null,
-          _persist: { version: -1, rehydrated: true },
-        },
-      },
+    const { store } = render(<Paginator totalPages={5} movieCount={100} />);
+    act(() => {
+      store.dispatch(setPage(2));
     });
 
-    const prevButton = screen.getByRole("button", { name: /previous/i });
+    fireEvent.click(screen.getByRole("button", { name: /previous/i }));
 
-    if (!prevButton.hasAttribute("disabled")) {
-      fireEvent.click(prevButton);
-
-      await waitFor(() => {
-        expect(spyMiddleware.actions).toContainEqual(setPage(1));
-      });
-    }
+    await waitFor(() => {
+      expect(spyMiddleware.actions).toContainEqual(setPage(1));
+    });
   });
 });
